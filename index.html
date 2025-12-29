@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Municipal Waste Collection Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#0f3c68;
+  --secondary:#1e88e5;
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --text:#263238;
+}
+
+*{box-sizing:border-box;font-family:Segoe UI,Roboto,Arial}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.app{
+  display:flex;
+  min-height:100vh;
+}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar{
+  width:260px;
+  background:linear-gradient(180deg,#0f3c68,#0b2c4a);
+  color:#fff;
+  padding:20px;
+}
+
+.sidebar h2{
+  margin:0 0 20px;
+  font-size:20px;
+  text-align:center;
+}
+
+.menu a{
+  display:block;
+  padding:12px;
+  margin-bottom:8px;
+  color:#e3f2fd;
+  text-decoration:none;
+  border-radius:6px;
+}
+
+.menu a:hover,.menu a.active{
+  background:#1e88e5;
+}
+
+/* ---------- MAIN ---------- */
+.main{
+  flex:1;
+  padding:20px;
+}
+
+/* HEADER */
+.header{
+  background:#fff;
+  padding:15px 20px;
+  border-radius:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.header h3{margin:0}
+
+/* STATS */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin-top:20px;
+}
+
+.stat-card{
+  background:var(--card);
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.stat-card h4{margin:0;color:#546e7a}
+.stat-card p{margin:10px 0 0;font-size:22px;font-weight:bold}
+
+/* FORM */
+.card{
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,.08);
+  margin-top:20px;
+}
+
+.card h4{margin-top:0}
+
+input,button{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:6px;
+  border:1px solid #cfd8dc;
+}
+
+button{
+  background:var(--secondary);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:hover{opacity:.9}
+
+/* ===== ADDED FORM GRID (NO DELETE) ===== */
+.form-grid{
+  display:grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr;
+  gap:10px;
+}
+.form-grid .full{grid-column:1 / -1}
+.form-grid .small{max-width:160px}
+
+/* TABLE */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e0e0e0;
+  text-align:left;
+}
+
+th{background:#f1f5f9}
+
+/* BADGE */
+.badge{
+  padding:5px 10px;
+  border-radius:12px;
+  font-size:12px;
+}
+
+.paid{background:#e8f5e9;color:#2e7d32}
+.pending{background:#fff3e0;color:#ef6c00}
+
+.btn-small{
+  padding:6px 10px;
+  font-size:12px;
+}
+
+/* ===== EDIT MODAL ===== */
+.modal-overlay{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,.4);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+}
+
+.modal{
+  background:#fff;
+  width:420px;
+  max-width:90%;
+  border-radius:10px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+.modal h3{
+  margin-top:0;
+  text-align:center;
+}
+
+.modal .form-grid{
+  grid-template-columns:1fr 1fr;
+}
+
+.modal .full{
+  grid-column:1 / -1;
+}
+
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:15px;
+}
+
+.btn-cancel{
+  background:#9e9e9e;
+}
+
+/* ===== CARD HEADER WITH FILTER ===== */
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.card-header h4{
+  margin:0;
+}
+
+/* ===== FILTER DROPDOWN FIX ===== */
+.filter-wrapper{
+  position:relative;
+}
+
+.filter-btn{
+  background:var(--secondary);
+  color:#fff;
+  padding:8px 14px;
+  border-radius:6px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  width:auto;
+}
+
+.filter-dropdown{
+  position:absolute;
+  top:42px;
+  right:0;
+  background:#fff;
+  border-radius:6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.15);
+  display:none;              /* 🔥 THIS IS KEY */
+  min-width:160px;
+  z-index:1000;
+  overflow:hidden;
+}
+
+.filter-dropdown div{
+  padding:10px 14px;
+  cursor:pointer;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+
+.filter-dropdown div:last-child{
+  border-bottom:none;
+}
+
+.filter-dropdown div:hover{
+  background:#f1f5f9;
+}
+
+/* ===== OUTLINE FILTER BUTTON ===== */
+.filter-btn{
+  background:transparent;
+  border:1.5px solid var(--secondary);
+  color:var(--secondary);
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.filter-btn:hover{
+  background:rgba(30,136,229,.08);
+}
+
+.filter-icon{
+  width:16px;
+  height:16px;
+  fill:currentColor;
+}
+
+/* ===== GREEN BUTTON ===== */
+.btn-green{
+  background:#2e7d32 !important;
+  color:#fff;
+}
+
+.btn-green:hover{
+  background:#1b5e20 !important;
+}
+
+/* ===== SIDEBAR SUBMENU ===== */
+.submenu-wrapper{
+  margin-bottom:8px;
+}
+
+.submenu-toggle{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  color:#e3f2fd;
+  text-decoration:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.submenu-toggle:hover,
+.submenu-toggle.active{
+  background:#1e88e5;
+}
+
+.submenu{
+  display:none;
+  margin-left:12px;
+  margin-top:6px;
+}
+
+.submenu a{
+  display:block;
+  padding:10px;
+  margin-bottom:6px;
+  font-size:14px;
+  background:rgba(255,255,255,.08);
+  border-radius:6px;
+}
+
+.submenu a:hover,
+.submenu a.active{
+  background:#1e88e5;
+}
+
+.arrow{
+  font-size:12px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>ABC Agency</h2>
+   <div class="menu">
+
+  <a href="#" onclick="showSection('dashboard', this)">Dashboard</a>
+  <a href="#" onclick="showSection('register', this)">House Registration</a>
+  <a href="#" onclick="showSection('allUsers', this)">Monthly Collection</a>
+
+  <!-- ===== OPERATORS DROPDOWN ===== -->
+  <div class="submenu-wrapper">
+
+    <a href="javascript:void(0)"
+       class="submenu-toggle"
+       onclick="toggleSidebarSubmenu(this)">
+      Operators
+      <span class="arrow">▾</span>
+    </a>
+
+    <div class="submenu">
+      <a href="#"
+         onclick="showSection('operators', this); showOperatorTab('assign')">
+        Assign Operators
+      </a>
+
+      <a href="#"
+         onclick="showSection('operators', this); showOperatorTab('all')">
+        All Operators
+      </a>
+    </div>
+
+  </div>
+  <!-- ===== END OPERATORS DROPDOWN ===== -->
+
+  <a href="#" onclick="showSection('inactiveHouses', this)">Inactive Houses</a>
+  <a href="#" onclick="showSection('settings', this)">Settings</a>
+  <a href="#" onclick="showSection('backup', this)">Backup & Restore</a>
+
+</div>
+
+
+
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="header">
+      <h3>Garbage Collection Amount Management System</h3>
+      <strong>Date: <span id="date"></span></strong>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+      <div class="stats">
+        <div class="stat-card">
+          <h4>Total Registered Houses</h4>
+          <p id="totalHouses">0</p>
+        </div>
+        <div class="stat-card">
+          <h4>Today Collection</h4>
+          <p>₹ 0</p>
+        </div>
+        <div class="stat-card">
+          <h4>Pending Houses</h4>
+          <p id="pendingCount">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTRATION -->
+    <div id="register" style="display:none">
+      <div class="card">
+        <h4>House Registration</h4>
+
+        <!-- SAME INPUTS, ONLY WRAPPED -->
+        <div class="form-grid">
+          <input id="houseNo" placeholder="House Number">
+          <input id="mukhiya" placeholder="Mukhiya Name">
+
+          <input id="mobile" placeholder="Mobile Number" maxlength="10" class="small">
+          <input id="ward" placeholder="Ward Number" class="small">
+
+          <input id="address" placeholder="Full Address" class="full">
+          <input id="amount" type="number" value="200" class="small">
+        </div>
+
+        <button onclick="registerHouse()">Register House</button>
+
+        <hr>
+        <input id="regSearch" placeholder="Search by House Number" onkeyup="renderRegistered()">
+
+        <table>
+          <thead>
+            <tr>
+              <th>House No.</th>
+              <th>Mukhiya</th>
+              <th>Mobile</th>
+              <th>Ward</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="regTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COLLECTION -->
+    <div id="collect" style="display:none">
+      <div class="card">
+        <h4>Monthly Waste Collection</h4>
+        <input id="searchHouse" placeholder="Enter House Number">
+        <button onclick="searchHouse()">Search</button>
+
+        <div id="collectBox" style="display:none;margin-top:15px">
+          <p><strong>House:</strong> <span id="cHouse"></span></p>
+          <p><strong>Mukhiya:</strong> <span id="cMukhiya"></span></p>
+          <p><strong>Amount:</strong> ₹ <span id="cAmount"></span></p>
+          <button onclick="collectPayment()">Collect Payment</button>
+        </div>
+      </div>
+    </div>
+
+<!-- OPERATORS MAIN SECTION -->
+<div id="operators" style="display:none">
+  <div class="card">
+
+    <div class="card-header">
+      <h4>Operators Management</h4>
+
+      <div style="display:flex; gap:10px;">
+        <button class="btn-small" onclick="showOperatorTab('assign')">
+          Assign Operators
+        </button>
+        <button class="btn-small" onclick="showOperatorTab('all')">
+          All Operators
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= ASSIGN OPERATORS ================= -->
+    <div id="assignOperatorsTab">
+
+      <div class="form-grid">
+        <input id="opName" placeholder="Operator Name">
+        <input id="opMobile" placeholder="Mobile Number" maxlength="10">
+
+        <input id="opState" placeholder="State">
+        <input id="opCity" placeholder="City">
+
+        <input id="opBlock" placeholder="Block / Zone">
+        <input id="opWard" placeholder="Ward Number">
+
+        <input id="opAddress" placeholder="Full Address" class="full">
+
+        <input id="opIdType" placeholder="ID Proof Type">
+        <input id="opIdNumber" placeholder="ID Proof Number">
+      </div>
+
+      <button onclick="addOperator()">Assign Operator</button>
+
+      <hr>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Ward</th>
+            <th>Status</th>
+            <th>Collection</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="operatorTable"></tbody>
+      </table>
+
+    </div>
+
+    <!-- ================= ALL OPERATORS ================= -->
+    <div id="allOperatorsTab" style="display:none">
+
+      <h4>City / Ward / Operator Summary</h4>
+
+      <table>
+        <thead>
+          <tr>
+            <th>City</th>
+            <th>Ward</th>
+            <th>Operator</th>
+            <th>Total Houses</th>
+            <th>Collected</th>
+            <th>Pending</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="allOperatorsTable"></tbody>
+      </table>
+
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- INACTIVE HOUSES -->
+<div id="inactiveHouses" style="display:none">
+  <div class="card">
+
+    <h4>Inactive Houses</h4>
+
+    <input
+      id="inactiveSearch"
+      placeholder="Search by House Number"
+      onkeyup="renderInactiveHouses()"
+    >
+
+    <table>
+      <thead>
+        <tr>
+          <th>House</th>
+          <th>Mukhiya</th>
+          <th>Mobile</th>
+          <th>Ward</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="inactiveTable"></tbody>
+    </table>
+
+  </div>
+</div>
+
+
+    <!-- RECORDS -->
+    <div id="records" style="display:none">
+      <div class="card">
+        <h4>Collection Records</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>House No</th>
+              <th>Mukhiya</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recordTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL USERS -->
+<div id="allUsers" style="display:none">
+  <div class="card">
+   <div class="card-header">
+  <h4>All Registered Users</h4>
+
+  <div class="filter-wrapper">
+ <button class="filter-btn" onclick="event.stopPropagation(); toggleFilter()">
+  <span>Filter</span>
+  <svg class="filter-icon" viewBox="0 0 24 24">
+    <path d="M3 5h18l-7 8v6l-4-2v-4z"></path>
+  </svg>
+</button>
+
+
+
+    <div class="filter-dropdown" id="filterDropdown" onclick="event.stopPropagation()">
+      <div onclick="applyStatusFilter('')">All</div>
+      <div onclick="applyStatusFilter('Pending')">Pending</div>
+      <div onclick="applyStatusFilter('Collected')">Collected</div>
+      <div onclick="applyStatusFilter('Inactive')">Inactive</div>
+    </div>
+  </div>
+</div>
+
+
+    <input id="allUserSearch" placeholder="Search by House Number"
+           onkeyup="renderAllUsers()">
+
+    <table>
+      <thead>
+        <tr>
+          <th>House</th>
+          <th>Mukhiya</th>
+          <th>Mobile</th>
+          <th>Ward</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="allUserTable"></tbody>
+    </table>
+  </div>
+</div>
+
+
+
+
+<div id="settings" style="display:none">
+  <div class="card">
+    <h4>System Settings</h4>
+
+    <label>Agency Name</label>
+    <input id="setMunicipality" placeholder="Municipal Corporation">
+
+    <label>Default Monthly Amount</label>
+    <input id="setAmount" type="number">
+
+    <label>Receipt Header</label>
+    <input id="setReceipt" placeholder="Garbage Collection Receipt">
+
+    <button onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+
+
+<div id="backup" style="display:none">
+  <div class="card">
+    <h4>Backup & Restore</h4>
+
+    <button onclick="downloadBackup()">Download Backup</button>
+
+    <hr>
+
+    <input type="file" id="restoreFile">
+    <button onclick="restoreBackup()">Restore Backup</button>
+  </div>
+</div>
+
+
+
+  </div>
+</div>
+
+<script>
+
+
+function restoreBackup(){
+  const file = document.getElementById("restoreFile").files[0];
+  if(!file){
+    alert("Please select backup file");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const data = JSON.parse(e.target.result);
+
+      if(!data.houses || !data.operators){
+        alert("Invalid backup file");
+        return;
+      }
+
+      localStorage.setItem("houses", JSON.stringify(data.houses));
+      localStorage.setItem("operators", JSON.stringify(data.operators));
+      localStorage.setItem("settings", JSON.stringify(data.settings));
+
+      alert("Backup Restored Successfully");
+      location.reload();
+
+    }catch(err){
+      alert("Backup restore failed");
+    }
+  };
+  reader.readAsText(file);
+}
+
+    
+let settings = JSON.parse(localStorage.getItem("settings")) || {
+  municipality: "Municipal Corporation",
+  amount: 200,
+  receipt: "Garbage Collection Receipt"
+};
+
+function saveSettings(){
+  settings.municipality = setMunicipality.value;
+  settings.amount = setAmount.value;
+  settings.receipt = setReceipt.value;
+
+  localStorage.setItem("settings", JSON.stringify(settings));
+  alert("Settings Saved Successfully");
+}
+
+
+
+function loadSettings(){
+  setMunicipality.value = settings.municipality;
+  setAmount.value = settings.amount;
+  setReceipt.value = settings.receipt;
+
+  if(document.getElementById("amount")){
+    amount.value = settings.amount;
+  }
+}
+
+
+
+function downloadBackup(){
+  const data = {
+    houses,
+    operators,
+    settings,
+    backupDate: new Date().toISOString()
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "municipal_backup.json";
+  a.click();
+}
+
+
+ function addOperator(){
+  const operator = {
+    id: Date.now(),
+    name: opName.value,
+    mobile: opMobile.value,
+    state: opState.value,
+    city: opCity.value,
+    block: opBlock.value,
+    ward: opWard.value,
+    address: opAddress.value,
+    idType: opIdType.value,
+    idNumber: opIdNumber.value,
+    active: true,
+    assignedOn: new Date().toLocaleDateString('en-GB')
+  };
+
+  if(!operator.name || !operator.mobile || !operator.ward){
+    alert("Name, Mobile & Ward are required");
+    return;
+  }
+
+  if(operators.find(o => o.ward === operator.ward)){
+    alert("Operator already exists for this ward");
+    return;
+  }
+
+  operators.push(operator);
+  localStorage.setItem("operators", JSON.stringify(operators));
+  renderOperators();
+
+  document.querySelectorAll(
+    '#assignOperator input'
+  ).forEach(i => i.value = '');
+}
+
+
+function getCollectionByWard(ward){
+  return houses
+    .filter(h => h.w === ward && h.status === 'Collected')
+    .reduce((sum, h) => sum + Number(h.a), 0);
+}
+
+
+function renderOperators(){
+  operatorTable.innerHTML = "";
+
+  operators.forEach((o,i)=>{
+    operatorTable.innerHTML += `
+      <tr>
+        <td>${o.name}</td>
+        <td>${o.mobile}</td>
+        <td>${o.ward}</td>
+        <td>
+          <span class="badge ${o.active?'paid':'pending'}">
+            ${o.active?'Active':'Disabled'}
+          </span>
+        </td>
+        <td>₹ ${getCollectionByWard(o.ward)}</td>
+        <td>
+          <button class="btn-small" onclick="viewOperator(${i})">View</button>
+          <button class="btn-small" onclick="toggleOperator(${i})">
+            ${o.active?'Disable':'Enable'}
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+
+
+
+function operatorHouses(){
+  return houses.filter(h => h.w === currentUser.ward);
+}
+
+
+let currentUser = {
+  role: "operator", // admin | operator
+  ward: "5"
+};
+
+
+let operators = JSON.parse(localStorage.getItem("operators")) || [];
+
+
+
+
+
+document.getElementById("date").innerText =
+  new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+
+/* ===============================
+   LOCAL STORAGE SETUP
+================================ */
+let houses = JSON.parse(localStorage.getItem("houses")) || [];
+let selectedStatus = "";
+
+function saveLocal(){
+  localStorage.setItem("houses", JSON.stringify(houses));
+}
+
+/* ===============================
+   SECTION SWITCH (UNCHANGED + EXTENDED)
+================================ */
+function showSection(id, el){
+
+  [
+    'dashboard',
+    'register',
+    'collect',
+    'records',
+    'allUsers',
+    'operators',
+    'inactiveHouses',
+    'settings',
+    'backup'
+  ].forEach(s=>{
+    const sec = document.getElementById(s);
+    if(sec) sec.style.display = s === id ? 'block' : 'none';
+  });
+
+  // clear active
+  document.querySelectorAll('.menu a')
+    .forEach(a=>a.classList.remove('active'));
+
+  if(el) el.classList.add('active');
+}
+
+
+
+function showOperatorTab(tab){
+  document.getElementById("assignOperatorsTab").style.display =
+    tab === 'assign' ? 'block' : 'none';
+
+  document.getElementById("allOperatorsTab").style.display =
+    tab === 'all' ? 'block' : 'none';
+
+  if(tab === 'all'){
+    renderAllOperatorsSummary();
+  }
+}
+
+
+function renderAllOperatorsSummary(){
+  const table = document.getElementById("allOperatorsTable");
+  table.innerHTML = "";
+
+  operators.forEach(op => {
+
+    const wardHouses = houses.filter(h => h.w === op.ward);
+
+    const total = wardHouses.length;
+    const collected =
+      wardHouses.filter(h => h.status === 'Collected').length;
+    const pending =
+      wardHouses.filter(h => h.status === 'Pending').length;
+
+    table.innerHTML += `
+      <tr>
+        <td>${op.city}</td>
+        <td>${op.ward}</td>
+        <td>${op.name}</td>
+        <td>${total}</td>
+        <td>${collected}</td>
+        <td>${pending}</td>
+        <td>
+          <button class="btn-small"
+            onclick="viewWardHouses('${op.ward}')">
+            View Houses
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+
+function renderAllOperatorsSummary(){
+  const table = document.getElementById("allOperatorsTable");
+  table.innerHTML = "";
+
+  operators.forEach(op => {
+
+    const wardHouses = houses.filter(h => h.w === op.ward);
+
+    const total = wardHouses.length;
+    const collected =
+      wardHouses.filter(h => h.status === 'Collected').length;
+    const pending =
+      wardHouses.filter(h => h.status === 'Pending').length;
+
+    table.innerHTML += `
+      <tr>
+        <td>${op.city}</td>
+        <td>${op.ward}</td>
+        <td>${op.name}</td>
+        <td>${total}</td>
+        <td>${collected}</td>
+        <td>${pending}</td>
+        <td>
+          <button class="btn-small"
+            onclick="viewWardHouses('${op.ward}')">
+            View Houses
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+
+
+
+/* ===============================
+   REGISTER HOUSE (EXTENDED)
+================================ */
+function registerHouse(){
+  const h = houseNo.value;
+  const m = mukhiya.value;
+  const mob = mobile.value;
+  const w = ward.value;
+  const addr = address.value;
+  const a = amount.value;
+
+houses.push({
+  h,
+  m,
+  mob,
+  w,
+  addr,
+  a,
+  status: 'Pending',
+  active: true,
+
+  // 🔥 AUTO ASSIGN OPERATOR BY WARD
+  operatorWard: w
+});
+
+
+  saveLocal();
+  updateDashboard();
+
+  houseNo.value=mukhiya.value=mobile.value=ward.value=address.value="";
+  renderRegistered();
+  renderAllUsers();
+}
+
+/* ===============================
+   DASHBOARD COUNTS
+================================ */
+function updateDashboard(){
+  totalHouses.innerText = houses.length;
+  pendingCount.innerText =
+    houses.filter(x=>x.status==='Pending').length;
+}
+
+/* ===============================
+   ROW TEMPLATE (REUSED BOTH TABLES)
+================================ */
+function rowTemplate(x,i){
+  const badgeClass =
+    x.status==='Pending' ? 'pending' :
+    x.status==='Collected' ? 'paid' : '';
+
+  return `
+  <tr>
+    <td>${x.h}</td>
+    <td>${x.m}</td>
+    <td>${x.mob}</td>
+    <td>${x.w}</td>
+    <td>₹ ${x.a}</td>
+    <td>
+      <span class="badge ${badgeClass}">
+        ${x.status}
+      </span>
+    </td>
+    <td>
+      ${
+        x.active && x.status==='Pending'
+        ? `<button class="btn-small" onclick="collectFromRegister(${i})">Collect</button>`
+        : x.status==='Collected'
+         ? `<button class="btn-small btn-green" onclick="generateBill(${i})">Generate Bill</button>`
+          : '—'
+      }
+
+      <select onchange="handleAction(this.value,${i})">
+        <option value="">Select</option>
+        <option value="edit">Edit</option>
+        <option value="toggle">${x.active?'Inactive':'Active'}</option>
+        <option value="delete">Delete</option>
+      </select>
+    </td>
+  </tr>`;
+}
+
+
+/* ===============================
+   REGISTRATION TABLE
+================================ */
+function renderRegistered(){
+  const search = regSearch.value.toLowerCase();
+  regTable.innerHTML="";
+
+  houses
+    .filter(x=>x.h.toLowerCase().includes(search))
+    .forEach((x,i)=>{
+      regTable.innerHTML += rowTemplate(x,i);
+    });
+}
+
+/* ===============================
+   ALL USERS TABLE
+================================ */
+
+
+function renderAllUsers(){
+  const search = allUserSearch.value.toLowerCase();
+  allUserTable.innerHTML = "";
+
+  houses
+    .filter(x => {
+      const matchSearch = x.h.toLowerCase().includes(search);
+      const matchStatus =
+        selectedStatus === "" || x.status === selectedStatus;
+      return matchSearch && matchStatus;
+    })
+    .forEach((x,i)=>{
+      allUserTable.innerHTML += rowTemplate(x,i);
+    });
+}
+
+/* ===============================
+   COLLECT PAYMENT (UNCHANGED LOGIC)
+================================ */
+function collectFromRegister(i){
+  if(!houses[i].active){
+    alert("User is Inactive");
+    return;
+  }
+  houses[i].status='Collected';
+  saveLocal();
+  updateDashboard();
+  renderRegistered();
+  renderAllUsers();
+  alert("Payment Collected");
+}
+
+/* ===============================
+   ACTION HANDLERS
+================================ */
+function handleAction(action,i){
+  if(action==='edit') editUser(i);
+  if(action==='delete') deleteUser(i);
+  if(action==='toggle') toggleActive(i);
+}
+
+let editIndex = null;
+
+/* ---- EDIT ---- */
+function editUser(i){
+  editIndex = i;
+  const u = houses[i];
+
+  editHouseNo.value = u.h;
+  editMukhiya.value = u.m;
+  editMobile.value = u.mob;
+  editWard.value = u.w;
+  editAddress.value = u.addr;
+  editAmount.value = u.a;
+
+  document.getElementById("editModal").style.display = "flex";
+}
+
+
+/* ---- ACTIVE / INACTIVE ---- */
+
+function toggleActive(i){
+  houses[i].active = !houses[i].active;
+  houses[i].status = houses[i].active ? 'Pending' : 'Inactive';
+
+  saveLocal();
+  updateDashboard();
+  renderRegistered();
+  renderAllUsers();
+  renderInactiveHouses();
+}
+
+
+/* ---- DELETE ---- */
+function deleteUser(i){
+  if(confirm("Delete this user permanently?")){
+    houses.splice(i,1);
+    saveLocal();
+    updateDashboard();
+    renderRegistered();
+    renderAllUsers();
+  }
+}
+
+/* ===============================
+   EXISTING COLLECTION SEARCH (UNCHANGED)
+================================ */
+function searchHouse(){
+  const h = searchHouse.value;
+  const house = houses.find(x=>x.h===h);
+  if(!house){ alert("House not found"); return; }
+
+  collectBox.style.display='block';
+  cHouse.innerText=house.h;
+  cMukhiya.innerText=house.m;
+  cAmount.innerText=house.a;
+}
+
+function collectPayment(){
+  alert("Payment Collected Successfully");
+}
+
+/* ===============================
+   INIT ON LOAD
+================================ */
+updateDashboard();
+renderRegistered();
+renderAllUsers();
+renderOperators();  
+
+function generateBill(index){
+  const h = houses[index];
+
+  const billWindow = window.open('', '_blank');
+
+  billWindow.document.write(`
+<!DOCTYPE html>
+<html>
+<head>
+<title>Municipal Waste Collection Bill</title>
+<style>
+body{
+  font-family:Arial;
+  background:#f4f6f9;
+  padding:20px;
+}
+.bill{
+  max-width:700px;
+  margin:auto;
+  background:#fff;
+  padding:25px;
+  border:2px solid #000;
+}
+.header{
+  text-align:center;
+  border-bottom:2px solid #000;
+  padding-bottom:10px;
+}
+.header h2{margin:0}
+.row{
+  display:flex;
+  justify-content:space-between;
+  margin:8px 0;
+}
+.label{font-weight:bold}
+.total{
+  font-size:18px;
+  font-weight:bold;
+  margin-top:15px;
+}
+.footer{
+  margin-top:30px;
+  display:flex;
+  justify-content:space-between;
+}
+.actions{
+  text-align:center;
+  margin-top:20px;
+}
+button{
+  padding:8px 14px;
+  margin:5px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div class="bill">
+
+  <div class="header">
+    <h2>Municipal Corporation</h2>
+    <p>Garbage Collection Amount Receipt</p>
+  </div>
+
+  <div class="row"><span class="label">House No:</span><span>${h.h}</span></div>
+  <div class="row"><span class="label">Mukhiya:</span><span>${h.m}</span></div>
+  <div class="row"><span class="label">Mobile:</span><span>${h.mob}</span></div>
+  <div class="row"><span class="label">Ward No:</span><span>${h.w}</span></div>
+  <div class="row"><span class="label">Address:</span><span>${h.addr}</span></div>
+
+  <hr>
+
+  <div class="row"><span class="label">Fee Amount:</span><span>₹ ${h.a}</span></div>
+  <div class="row"><span class="label">Payment Status:</span><span>Collected</span></div>
+  <div class="row"><span class="label">Date:</span><span>${new Date().toLocaleDateString()}</span></div>
+
+  <div class="total">Total Paid: ₹ ${h.a}</div>
+
+  <div class="footer">
+    <div>Collector Signature</div>
+    <div>Authorized Seal</div>
+  </div>
+
+  <div class="actions">
+    <button onclick="window.print()">Download / Print Bill</button>
+    <button onclick="shareBill()">Share</button>
+  </div>
+
+</div>
+
+<script>
+function shareBill(){
+  if(navigator.share){
+    navigator.share({
+      title:'Garbage Collection Bill',
+      text:'Municipal Garbage Collection Amount Bill'
+    });
+  }else{
+    alert('Sharing not supported on this browser');
+  }
+}
+<\/script>
+
+</body>
+</html>
+  `);
+
+  billWindow.document.close();
+}
+
+
+function closeEditModal(){
+  document.getElementById("editModal").style.display = "none";
+  editIndex = null;
+}
+
+function saveEdit(){
+  if(editIndex === null) return;
+
+  houses[editIndex].h = editHouseNo.value;
+  houses[editIndex].m = editMukhiya.value;
+  houses[editIndex].mob = editMobile.value;
+  houses[editIndex].w = editWard.value;
+  houses[editIndex].addr = editAddress.value;
+  houses[editIndex].a = editAmount.value;
+
+  saveLocal();
+  renderRegistered();
+  renderAllUsers();
+  closeEditModal();
+}
+
+
+/* Toggle dropdown */
+function toggleFilter(){
+  const drop = document.getElementById("filterDropdown");
+  drop.style.display = drop.style.display === "block" ? "none" : "block";
+}
+
+/* Apply filter */
+function applyStatusFilter(status){
+  selectedStatus = status;
+
+  const btn = document.querySelector(".filter-btn");
+  btn.innerText = status ? `Filter: ${status}` : "Filter";
+
+  document.getElementById("filterDropdown").style.display = "none";
+  renderAllUsers();
+}
+
+/* Close dropdown on outside click */
+document.addEventListener("click", function(e){
+  const filter = document.querySelector(".filter-wrapper");
+  const drop = document.getElementById("filterDropdown");
+
+  if(filter && !filter.contains(e.target)){
+    drop.style.display = "none";
+  }
+});
+
+// 🔥 Default active tab on page load
+window.onload = () => {
+  showSection('dashboard', document.querySelector('.menu a'));
+};
+
+
+
+function getCollectionByWard(ward){
+  return houses
+    .filter(h => h.w === ward && h.status === 'Collected')
+    .reduce((sum,h)=> sum + Number(h.a), 0);
+}
+
+
+function viewOperator(i){
+  const o = operators[i];
+
+  operatorDetails.innerHTML = `
+    <p><b>Name:</b> ${o.name}</p>
+    <p><b>Mobile:</b> ${o.mobile}</p>
+    <p><b>State:</b> ${o.state}</p>
+    <p><b>City:</b> ${o.city}</p>
+    <p><b>Block:</b> ${o.block}</p>
+    <p><b>Ward:</b> ${o.ward}</p>
+    <p><b>Address:</b> ${o.address}</p>
+    <p><b>ID Proof:</b> ${o.idType} - ${o.idNumber}</p>
+    <p><b>Status:</b> ${o.active?'Active':'Disabled'}</p>
+    <p><b>Assigned On:</b> ${o.assignedOn}</p>
+  `;
+
+  operatorModal.style.display = "flex";
+}
+
+function closeOperatorModal(){
+  operatorModal.style.display = "none";
+}
+
+function toggleOperator(i){
+  operators[i].active = !operators[i].active;
+  localStorage.setItem("operators", JSON.stringify(operators));
+  renderOperators();
+}
+
+
+function renderInactiveHouses(){
+  const search = inactiveSearch.value.toLowerCase();
+  inactiveTable.innerHTML = "";
+
+  houses.forEach((h, index) => {
+    if (
+      h.status === 'Inactive' &&
+      h.h.toLowerCase().includes(search)
+    ) {
+      inactiveTable.innerHTML += `
+        <tr>
+          <td>${h.h}</td>
+          <td>${h.m}</td>
+          <td>${h.mob}</td>
+          <td>${h.w}</td>
+          <td>₹ ${h.a}</td>
+          <td>
+            <span class="badge pending">Inactive</span>
+          </td>
+          <td>
+            <button class="btn-small btn-green"
+              onclick="activateHouse(${index})">
+              Activate
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+  });
+}
+
+
+
+
+function activateHouse(index){
+  houses[index].active = true;
+  houses[index].status = 'Pending';
+
+  saveLocal();
+  updateDashboard();
+
+  renderRegistered();
+  renderAllUsers();
+  renderInactiveHouses();
+
+  alert("House Activated Successfully");
+}
+
+function toggleSidebarSubmenu(el){
+
+  // close other submenus
+  document.querySelectorAll('.submenu').forEach(sm=>{
+    if(sm !== el.nextElementSibling){
+      sm.style.display = "none";
+    }
+  });
+
+  const submenu = el.nextElementSibling;
+
+  submenu.style.display =
+    submenu.style.display === "block" ? "none" : "block";
+
+  // active class
+  document.querySelectorAll('.submenu-toggle')
+    .forEach(a=>a.classList.remove('active'));
+
+  el.classList.add('active');
+}
+
+
+</script>
+
+
+
+
+<!-- EDIT USER MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>Edit User</h3>
+
+    <div class="form-grid">
+      <input id="editHouseNo" placeholder="House No">
+      <input id="editMukhiya" placeholder="Mukhiya Name">
+
+      <input id="editMobile" placeholder="Mobile" maxlength="10">
+      <input id="editWard" placeholder="Ward No">
+
+      <input id="editAddress" placeholder="Address" class="full">
+      <input id="editAmount" type="number" placeholder="Amount">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="operatorModal">
+  <div class="modal">
+    <h3>Operator Details</h3>
+    <div id="operatorDetails"></div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeOperatorModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>
+
