@@ -14,10 +14,7 @@
   --text:#263238;
 }
 
-*{
-  box-sizing:border-box;
-  font-family:Segoe UI,Roboto,Arial;
-}
+*{box-sizing:border-box;font-family:Segoe UI,Roboto,Arial}
 
 body{
   margin:0;
@@ -25,19 +22,17 @@ body{
   color:var(--text);
 }
 
-/* ===== LAYOUT ===== */
 .app{
   display:flex;
   min-height:100vh;
 }
 
-/* ===== SIDEBAR ===== */
+/* ---------- SIDEBAR ---------- */
 .sidebar{
   width:260px;
   background:linear-gradient(180deg,#0f3c68,#0b2c4a);
   color:#fff;
   padding:20px;
-  transition:.3s;
 }
 
 .sidebar h2{
@@ -59,13 +54,13 @@ body{
   background:#1e88e5;
 }
 
-/* ===== MAIN ===== */
+/* ---------- MAIN ---------- */
 .main{
   flex:1;
   padding:20px;
 }
 
-/* ===== HEADER ===== */
+/* HEADER */
 .header{
   background:#fff;
   padding:15px 20px;
@@ -73,17 +68,12 @@ body{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
   box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
-.header h3{
-  margin:0;
-  font-size:18px;
-}
+.header h3{margin:0}
 
-/* ===== STATS ===== */
+/* STATS */
 .stats{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
@@ -92,24 +82,16 @@ body{
 }
 
 .stat-card{
-  background:#fff;
+  background:var(--card);
   padding:20px;
   border-radius:10px;
   box-shadow:0 4px 10px rgba(0,0,0,.08);
 }
 
-.stat-card h4{
-  margin:0;
-  color:#546e7a;
-}
+.stat-card h4{margin:0;color:#546e7a}
+.stat-card p{margin:10px 0 0;font-size:22px;font-weight:bold}
 
-.stat-card p{
-  margin-top:10px;
-  font-size:22px;
-  font-weight:bold;
-}
-
-/* ===== CARD ===== */
+/* FORM */
 .card{
   background:#fff;
   padding:20px;
@@ -120,8 +102,7 @@ body{
 
 .card h4{margin-top:0}
 
-/* ===== INPUTS ===== */
-input,button,select{
+input,button{
   width:100%;
   padding:10px;
   margin-top:8px;
@@ -133,32 +114,26 @@ button{
   background:var(--secondary);
   color:#fff;
   border:none;
-  font-weight:600;
   cursor:pointer;
+  font-weight:bold;
 }
 
 button:hover{opacity:.9}
 
-/* ===== FORM GRID ===== */
+/* ===== ADDED FORM GRID (NO DELETE) ===== */
 .form-grid{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns: 2fr 2fr 1fr 1fr;
   gap:10px;
 }
-
-.form-grid .full{grid-column:1/-1}
+.form-grid .full{grid-column:1 / -1}
 .form-grid .small{max-width:160px}
 
-/* ===== TABLE ===== */
-.table-wrap{
-  overflow-x:auto;
-}
-
+/* TABLE */
 table{
   width:100%;
   border-collapse:collapse;
   margin-top:15px;
-  min-width:700px;
 }
 
 th,td{
@@ -169,7 +144,7 @@ th,td{
 
 th{background:#f1f5f9}
 
-/* ===== BADGE ===== */
+/* BADGE */
 .badge{
   padding:5px 10px;
   border-radius:12px;
@@ -179,108 +154,191 @@ th{background:#f1f5f9}
 .paid{background:#e8f5e9;color:#2e7d32}
 .pending{background:#fff3e0;color:#ef6c00}
 
-/* ===== BUTTONS ===== */
 .btn-small{
   padding:6px 10px;
   font-size:12px;
 }
 
-.btn-green{
-  background:#2e7d32 !important;
-}
-
-/* ===== MODAL ===== */
+/* ===== EDIT MODAL ===== */
 .modal-overlay{
   position:fixed;
-  inset:0;
+  top:0;left:0;right:0;bottom:0;
   background:rgba(0,0,0,.4);
   display:none;
-  justify-content:center;
   align-items:center;
+  justify-content:center;
   z-index:1000;
 }
 
 .modal{
   background:#fff;
-  width:95%;
-  max-width:420px;
-  padding:20px;
+  width:420px;
+  max-width:90%;
   border-radius:10px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+.modal h3{
+  margin-top:0;
+  text-align:center;
+}
+
+.modal .form-grid{
+  grid-template-columns:1fr 1fr;
+}
+
+.modal .full{
+  grid-column:1 / -1;
 }
 
 .modal-actions{
   display:flex;
-  gap:10px;
   justify-content:flex-end;
+  gap:10px;
+  margin-top:15px;
 }
 
-/* ===== SIDEBAR SUBMENU ===== */
-.submenu{
-  display:none;
-  margin-left:12px;
+.btn-cancel{
+  background:#9e9e9e;
 }
 
-.submenu a{
-  background:rgba(255,255,255,.08);
+/* ===== CARD HEADER WITH FILTER ===== */
+.card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.card-header h4{
+  margin:0;
+}
+
+/* ===== FILTER DROPDOWN FIX ===== */
+.filter-wrapper{
+  position:relative;
+}
+
+.filter-btn{
+  background:var(--secondary);
+  color:#fff;
+  padding:8px 14px;
+  border-radius:6px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  width:auto;
+}
+
+.filter-dropdown{
+  position:absolute;
+  top:42px;
+  right:0;
+  background:#fff;
+  border-radius:6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.15);
+  display:none;              /* 🔥 THIS IS KEY */
+  min-width:160px;
+  z-index:1000;
+  overflow:hidden;
+}
+
+.filter-dropdown div{
+  padding:10px 14px;
+  cursor:pointer;
+  border-bottom:1px solid #eee;
   font-size:14px;
 }
 
-/* =================================================
-   📱 MOBILE RESPONSIVE
-================================================= */
-@media(max-width: 900px){
-
-  .app{
-    flex-direction:column;
-  }
-
-  .sidebar{
-    width:100%;
-    padding:15px;
-  }
-
-  .main{
-    padding:12px;
-  }
-
-  .stats{
-    grid-template-columns:1fr;
-  }
-
-  .form-grid{
-    grid-template-columns:1fr;
-  }
-
-  .form-grid .small{
-    max-width:100%;
-  }
-
-  .header{
-    flex-direction:column;
-    align-items:flex-start;
-  }
-
-  table{
-    min-width:600px;
-  }
-
-  button{
-    width:100%;
-  }
+.filter-dropdown div:last-child{
+  border-bottom:none;
 }
 
-/* EXTRA SMALL */
-@media(max-width:480px){
-  .header h3{
-    font-size:16px;
-  }
-
-  .stat-card p{
-    font-size:20px;
-  }
+.filter-dropdown div:hover{
+  background:#f1f5f9;
 }
+
+/* ===== OUTLINE FILTER BUTTON ===== */
+.filter-btn{
+  background:transparent;
+  border:1.5px solid var(--secondary);
+  color:var(--secondary);
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.filter-btn:hover{
+  background:rgba(30,136,229,.08);
+}
+
+.filter-icon{
+  width:16px;
+  height:16px;
+  fill:currentColor;
+}
+
+/* ===== GREEN BUTTON ===== */
+.btn-green{
+  background:#2e7d32 !important;
+  color:#fff;
+}
+
+.btn-green:hover{
+  background:#1b5e20 !important;
+}
+
+/* ===== SIDEBAR SUBMENU ===== */
+.submenu-wrapper{
+  margin-bottom:8px;
+}
+
+.submenu-toggle{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  color:#e3f2fd;
+  text-decoration:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.submenu-toggle:hover,
+.submenu-toggle.active{
+  background:#1e88e5;
+}
+
+.submenu{
+  display:none;
+  margin-left:12px;
+  margin-top:6px;
+}
+
+.submenu a{
+  display:block;
+  padding:10px;
+  margin-bottom:6px;
+  font-size:14px;
+  background:rgba(255,255,255,.08);
+  border-radius:6px;
+}
+
+.submenu a:hover,
+.submenu a.active{
+  background:#1e88e5;
+}
+
+.arrow{
+  font-size:12px;
+}
+
 </style>
-
 </head>
 
 <body>
